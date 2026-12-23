@@ -1,0 +1,74 @@
+openapi: 3.0.3
+info:
+  title: MILTRACK API
+  version: 1.0.0
+  description: REST API for the MILTRACK academic asset-management prototype.
+servers:
+  - url: http://127.0.0.1:5000/api
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: {type: string, format: email}
+        password: {type: string, format: password}
+    Error:
+      type: object
+      properties:
+        error: {type: string}
+paths:
+  /auth/login:
+    post:
+      security: []
+      summary: Authenticate a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginRequest'}
+      responses:
+        '200': {description: Access token and user profile}
+        '401': {description: Invalid credentials}
+  /auth/me:
+    get:
+      summary: Return the current user profile
+      responses:
+        '200': {description: Current user}
+        '401': {description: Authentication required}
+  /dashboard:
+    get:
+      summary: Return filtered dashboard metrics and charts
+      parameters:
+        - {name: start_date, in: query, schema: {type: string, format: date}}
+        - {name: end_date, in: query, schema: {type: string, format: date}}
+        - {name: base_id, in: query, schema: {type: integer}}
+        - {name: equipment_id, in: query, schema: {type: integer}}
+      responses:
+        '200': {description: Dashboard data}
+  /purchases:
+    get: {summary: List purchases, responses: {'200': {description: Purchase records}}}
+    post: {summary: Record a purchase, responses: {'201': {description: Purchase created}, '409': {description: Conflict}}}
+  /transfers:
+    get: {summary: List transfers, responses: {'200': {description: Transfer records}}}
+    post: {summary: Transfer stock between bases, responses: {'201': {description: Transfer created}, '409': {description: Insufficient available stock}}}
+  /assignments:
+    get: {summary: List personnel assignments, responses: {'200': {description: Assignment records}}}
+    post: {summary: Assign equipment to personnel, responses: {'201': {description: Assignment created}}}
+  /expenditures:
+    get: {summary: List expenditures, responses: {'200': {description: Expenditure records}}}
+    post: {summary: Record expenditure, responses: {'201': {description: Expenditure created}, '409': {description: Insufficient available stock}}}
+  /inventory:
+    get: {summary: List current inventory, responses: {'200': {description: Inventory rows}}}
+  /users:
+    get: {summary: List users (administrator only), responses: {'200': {description: User records}}}
+    post: {summary: Create user (administrator only), responses: {'201': {description: User created}}}
+  /audit-logs:
+    get: {summary: Read scoped audit history, responses: {'200': {description: Audit events}}}

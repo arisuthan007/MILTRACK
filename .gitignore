@@ -1,0 +1,32 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.db
+.pytest_cache/
+node_modules/
+dist/
+.DS_Store
+
+# Environment variables and secrets
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+
+# Frontend environment files
+node_modules/
+dist/
+.vite/
+
+# Logs and private keys
+*.log
+*.pem
+*.key
+
+# Local application data
+instance/
+database/miltrack_dump.sql
