@@ -97,7 +97,6 @@ with app.app_context():
     for name, code, category, unit in equipment_data:
 
         if not Equipment.query.filter_by(code=code).first():
-
             db.session.add(
                 Equipment(
                     name=name,
@@ -124,7 +123,7 @@ with app.app_context():
     }
 
     # ==========================================
-    # CREATE DEMO ACCOUNTS
+    # GET ADMIN PASSWORD
     # ==========================================
 
     demo_password = os.getenv('DEMO_ADMIN_PASSWORD')
@@ -133,6 +132,10 @@ with app.app_context():
         raise RuntimeError(
             "DEMO_ADMIN_PASSWORD is not configured"
         )
+
+    # ==========================================
+    # CREATE / UPDATE DEMO ACCOUNTS
+    # ==========================================
 
     accounts = [
         (
@@ -178,13 +181,21 @@ with app.app_context():
 
             db.session.add(user)
 
+            print(f'Created account: {email}')
+
         else:
-            # Ensure existing demo accounts remain usable.
+            # Reset password and update account status.
+            user.password_hash = bcrypt.generate_password_hash(
+                password
+            ).decode('utf-8')
+
             user.role_id = roles[role_name]
             user.base_id = base_id
             user.active = True
             user.status = 'APPROVED'
             user.email_verified = True
+
+            print(f'Updated account: {email}')
 
     db.session.flush()
 
@@ -207,10 +218,8 @@ with app.app_context():
             ('NB-01', 'VEH-001', 12),
             ('NB-01', 'COM-001', 80),
             ('NB-01', 'GEN-001', 45),
-
             ('CB-02', 'VEH-002', 18),
             ('CB-02', 'COM-001', 60),
-
             ('SB-03', 'GEN-001', 70)
         ]
 
@@ -239,8 +248,7 @@ with app.app_context():
     print('======================================')
     print(' MILTRACK DATABASE SEEDING COMPLETED')
     print('======================================')
-    print('Demo accounts:')
     print('Admin:     admin@miltrack.local')
     print('Commander: commander@miltrack.local')
     print('Logistics: logistics@miltrack.local')
-    print('')
+    print('======================================')
